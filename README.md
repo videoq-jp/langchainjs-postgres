@@ -329,6 +329,19 @@ git submodule update --init --recursive
 npm run diff:upstream
 ```
 
+### Python release baseline
+
+npm uses independent SemVer so TypeScript fixes can be published separately.
+The published npm `0.3.2` baseline is Python `langchain-postgres 0.0.19` at commit
+`4b72d765c6d663f30db9823f7caac148adac0d58`. Update this record together with the
+submodule when porting upstream changes. This identifies the reference source;
+see the known gaps above for the limits of compatibility.
+
+The npm `0.3.2` release was published by the OIDC workflow in
+[run 46384400636](https://github.com/videoq-jp/langchainjs-postgres/actions/runs/46384400636).
+Its public npm provenance identifies `.github/workflows/publish.yml` on `main`.
+No npm publishing token is needed in GitHub Secrets.
+
 ## Package scope migration
 
 The package name is now `@videoq-jp/langchainjs-postgres`. Replace previous `@yukiharada1228/langchain-postgres` dependencies and imports with the new name. The source remains in `videoq-jp/langchainjs-postgres`.
