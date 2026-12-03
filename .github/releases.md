@@ -38,6 +38,18 @@ PRタイトルはConventional Commits形式にします。CIが形式を検証�
 0.xから1.0.0へ安定版化する場合に限り、PR本文に`Release-As: 1.0.0`を記載します。
 リリースノートは変更の種類ごとに自動生成されます。
 
+## Python版との対応
+
+npmは独立したSemVerで管理します。npm `0.3.2`の参照元はPython
+`langchain-postgres 0.0.19`、コミット
+`4b72d765c6d663f30db9823f7caac148adac0d58`です。
+Pythonの番号に合わせてnpmの番号を巻き戻しません。
+`-js.N`はnpmではprereleaseとして扱われるため、通常の安定版の改訂番号には使いません。
+
+上流を同期するときは、submodule、READMEの対応表、変更履歴を同時に更新し、
+対応するテストと未対応の差分を確認します。同じ番号であることを互換性の証明には使いません。
+TS側だけの修正も通常のpatch/minorリリースとして配布できます。
+
 ## 認証と権限
 
 - 既存の`PATCH_BOT_APP_ID`と`PATCH_BOT_PRIVATE_KEY`を使い、Appのトークンを実行ごとに発行します。
