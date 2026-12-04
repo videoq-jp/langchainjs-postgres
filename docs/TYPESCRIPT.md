@@ -110,6 +110,12 @@ await engine.close();
 > every method here works the way any other LangChain.js vector store does
 > (`similaritySearch`, `addDocuments`, `delete`, ...), no `a`-prefixed method names.
 
+Vector row metadata may be a parsed JSON object or JSON text returned by a driver
+parser. `PGVectorStore` decodes text before mapping Documents, treats null/missing
+metadata as an empty object, and rejects malformed JSON or non-object values.
+Typed metadata columns take precedence over JSON keys. Mapping does not mutate
+the metadata object returned by the driver.
+
 ### Metadata filters
 
 `similaritySearch`, `similaritySearchWithScore`, `delete`, and `get` all accept a Mongo-style

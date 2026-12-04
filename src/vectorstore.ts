@@ -336,10 +336,28 @@ export class PGVectorStore extends VectorStore {
   }
 
   private rowToDocument(row: Row): Document {
-    const metadata: Record<string, any> =
-      (this.metadataJsonColumn ? row[this.metadataJsonColumn] : undefined) ??
-      {};
-    for (const col of this.metadataColumns) metadata[col] = row[col];
+    const raw: unknown = this.metadataJsonColumn
+      ? row[this.metadataJsonColumn]
+      : undefined;
+    let decoded: unknown = raw;
+    if (typeof raw === "string") {
+      try {
+        decoded = JSON.parse(raw);
+      } catch {
+        throw new Error("Vector row metadata must be a JSON object");
+      }
+    }
+    if (
+      decoded !== undefined &&
+      decoded !== null &&
+      (typeof decoded !== "object" || Array.isArray(decoded))
+    ) {
+      throw new Error("Vector row metadata must be a JSON object");
+    }
+    const metadata = {
+      ...(decoded as Record<string, unknown> | null | undefined),
+      ...Object.fromEntries(this.metadataColumns.map((col) => [col, row[col]])),
+    };
     return new Document({
       pageContent: row[this.contentColumn],
       metadata,
