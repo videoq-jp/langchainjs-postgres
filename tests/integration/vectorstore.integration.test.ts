@@ -1,3 +1,4 @@
+import { Pool, types } from "pg";
 import { Document } from "@langchain/core/documents";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { PGEngine } from "../../src/engine.js";
@@ -74,6 +75,51 @@ describe("PGVectorStore (integration, real Postgres + pgvector)", () => {
 
     await store.delete({ ids: [id] });
     expect(await store.getByIds([id])).toHaveLength(0);
+  });
+
+  it("reads real JSON metadata returned as text by a custom driver parser", async () => {
+    const pool = new Pool({
+      connectionString: requireDatabaseUrl(),
+      types: {
+        getTypeParser: (oid, format) =>
+          (oid === 114 || oid === 3802) && format !== "binary"
+            ? (value: string) => value
+            : types.getTypeParser(oid, format),
+      },
+    });
+    const textEngine = PGEngine.fromPool(pool);
+    try {
+      const textStore = await PGVectorStore.initialize(
+        textEngine,
+        new FakeEmbeddings(4),
+        tableName,
+        { metadataColumns: ["category"] },
+      );
+      const [id] = await textStore.addDocuments([
+        new Document({
+          pageContent: "Text parser fixture",
+          metadata: { category: "json-text", extra: "kept" },
+        }),
+      ]);
+      const result = await textStore.getByIds([id]);
+      expect(result[0].metadata).toEqual({
+        category: "json-text",
+        extra: "kept",
+      });
+      const matches = await textStore.similaritySearch(
+        "Text parser fixture",
+        1,
+        { category: "json-text" },
+      );
+      expect(matches[0].id).toBe(id);
+      expect(matches[0].metadata).toEqual({
+        category: "json-text",
+        extra: "kept",
+      });
+      await textStore.delete({ ids: [id] });
+    } finally {
+      await textEngine.close();
+    }
   });
 
   it("supports maximal marginal relevance search", async () => {

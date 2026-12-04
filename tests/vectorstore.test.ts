@@ -151,6 +151,93 @@ describe("PGVectorStore.similaritySearchVectorWithScore", () => {
   });
 });
 
+describe("PGVectorStore metadata decoding", () => {
+  it.each([undefined, null, "null"])(
+    "merges typed columns when JSON metadata is absent (%s)",
+    async (metadata) => {
+      const store = await makeStore(
+        makePool(baseColumns, (text) =>
+          text.includes("as distance")
+            ? {
+                rows: [
+                  {
+                    langchain_id: "id",
+                    content: "x",
+                    category: "typed",
+                    langchain_metadata: metadata,
+                    distance: 0.1,
+                  },
+                ],
+              }
+            : undefined,
+        ),
+      );
+      const [[document]] = await store.similaritySearchVectorWithScore(
+        [1, 2],
+        1,
+      );
+      expect(document.metadata).toEqual({ category: "typed" });
+    },
+  );
+
+  it.each(["broken JSON", "[]", "42", "true"])(
+    "rejects non-object metadata %s",
+    async (metadata) => {
+      const store = await makeStore(
+        makePool(baseColumns, (text) =>
+          text.includes("as distance")
+            ? {
+                rows: [
+                  {
+                    langchain_id: "id",
+                    content: "x",
+                    category: "typed",
+                    langchain_metadata: metadata,
+                    distance: 0.1,
+                  },
+                ],
+              }
+            : undefined,
+        ),
+      );
+      await expect(
+        store.similaritySearchVectorWithScore([1, 2], 1),
+      ).rejects.toThrow("Vector row metadata must be a JSON object");
+    },
+  );
+
+  it.each([false, true])(
+    "decodes driver JSON metadata without mutating rows (text=%s)",
+    async (asText) => {
+      const metadata = { extra: "x", category: "untrusted JSON value" };
+      const row = {
+        langchain_id: "id-1",
+        content: "hello",
+        category: "typed value",
+        langchain_metadata: asText ? JSON.stringify(metadata) : metadata,
+        distance: 0.05,
+      };
+      const pool = makePool(baseColumns, (text) =>
+        text.includes("as distance") ? { rows: [row] } : undefined,
+      );
+      const store = await makeStore(pool);
+      const [[document, score]] = await store.similaritySearchVectorWithScore(
+        [0.1, 0.2],
+        4,
+      );
+      expect(document.metadata).toEqual({
+        extra: "x",
+        category: "typed value",
+      });
+      expect(score).toBe(0.05);
+      expect(metadata.category).toBe("untrusted JSON value");
+      expect(row.langchain_metadata).toEqual(
+        asText ? JSON.stringify(metadata) : metadata,
+      );
+    },
+  );
+});
+
 describe("PGVectorStore.delete", () => {
   it("combines id and filter conditions with AND", async () => {
     const pool = makePool();
