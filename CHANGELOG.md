@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.3](https://github.com/videoq-jp/langchainjs-postgres/compare/v0.3.2...v0.3.3) (2026-12-04)
+
+
+### Bug Fixes
+
+* normalize driver JSON metadata without mutating rows ([3d8ef41](https://github.com/videoq-jp/langchainjs-postgres/commit/3d8ef410f93d9f5a6aa5a85235df851e63e46b1b))
+* normalize driver JSON metadata without mutating rows ([37dcd6d](https://github.com/videoq-jp/langchainjs-postgres/commit/37dcd6dab0c98ead1690abf46d4fa65ccbdf51a9))
+
 ## [0.3.2](https://github.com/videoq-jp/langchainjs-postgres/compare/v0.3.1...v0.3.2) (2026-11-30)
 
 
