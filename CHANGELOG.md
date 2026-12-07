@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.4](https://github.com/videoq-jp/langchainjs-postgres/compare/v0.3.3...v0.3.4) (2026-12-07)
+
+
+### Dependencies
+
+* **deps:** bump the github-actions group with 2 updates ([0323492](https://github.com/videoq-jp/langchainjs-postgres/commit/032349249195d8a9da3126dacabdbdb197edcf87))
+* **deps:** bump the github-actions group with 2 updates ([091f90d](https://github.com/videoq-jp/langchainjs-postgres/commit/091f90ddeba98fb8af3dd872ac7c789a7295db13))
+
 ## [0.3.3](https://github.com/videoq-jp/langchainjs-postgres/compare/v0.3.2...v0.3.3) (2026-12-04)
 
 
